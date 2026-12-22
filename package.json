@@ -1,0 +1,16 @@
+{
+  "name": "g850-transfer-web",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit -p .",
+    "test": "node build.mjs --tests && node --test \"out/tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/w3c-web-serial": "^1.0.9",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3"
+  }
+}

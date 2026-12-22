@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G850 Transfer Web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='4' fill='%23334155'/%3E%3Crect x='7' y='5' width='18' height='8' rx='1.5' fill='%2399f6e4'/%3E%3Cpath d='M10 19h12l-3-3m3 8H10l3 3' stroke='%23fff' stroke-width='2.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-title-ja="G850 Transfer Web — PC-G850 / PC-E200 と BASIC・機械語を送り受け" data-title-en="G850 Transfer Web — send and receive BASIC and machine code with a PC-G850 / PC-E200">
+<header class="appbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="2" width="24" height="28" rx="4"/><rect class="screen" x="7" y="5" width="18" height="8" rx="1.5"/><path d="M10 19h12l-3-3m3 8H10l3 3" stroke-linejoin="round"/></svg>
+    <div>
+      <h1>G850 Transfer Web</h1>
+      <p class="sub" data-en="PC-G850 / PC-E200 / PC-G815 シリーズと、11 ピンの SIO で BASIC・機械語・ソースを送り受け">PC-G850 / PC-E200 / PC-G815 シリーズと、11 ピンの SIO で BASIC・機械語・ソースを送り受け</p>
+    </div>
+  </div>
+  <div class="bar-right">
+    <span id="status" class="status"><span class="dot"></span><span id="statusText"></span></span>
+    <div class="segmented small" role="group" aria-label="Language"><button id="ja" type="button">日本語</button><button id="en" type="button">English</button></div>
+  </div>
+</header>
+
+<div class="page">
+<p id="unsupported" class="banner" hidden data-en="This browser has no Web Serial. Open the page in Chrome or Edge on a PC.">このブラウザーは Web Serial に対応していません。PC の Chrome か Edge で開いてください。</p>
+
+<section class="card settings transfer">
+  <div class="field grow">
+    <label for="model" data-en="Model">機種</label>
+    <select id="model"></select>
+  </div>
+  <div class="field"><label for="baud" data-en="Speed (bps)">速さ（bps）</label><select id="baud"></select></div>
+  <div class="field"><label for="dataBits">data bit</label><select id="dataBits"><option>7</option><option>8</option></select></div>
+  <div class="field"><label for="stopBits">stop bit</label><select id="stopBits"><option>1</option><option>2</option></select></div>
+  <div class="field"><label for="parity">parity</label><select id="parity"><option>none</option><option>even</option><option>odd</option></select></div>
+  <div class="field"><label for="lineEnd" data-en="Line end">行の終わり</label><select id="lineEnd"><option>CR</option><option>LF</option><option>CR LF</option></select></div>
+  <div class="field"><label for="flow" data-en="Flow control">フロー制御</label><select id="flow"></select></div>
+  <div class="field connect-field">
+    <span class="label-space" aria-hidden="true">&nbsp;</span>
+    <div class="button-pair"><button id="defaults" type="button" data-en="Defaults">最初の値</button><button id="connect" type="button" class="primary"></button></div>
+  </div>
+  <p class="hint wide" data-en="The model changes how R is sent (the 1Ah after it), the speeds offered and the steps. The line settings cannot change while connected.">機種で、R への送り方（最後の 1Ah）、選べる速さ、手順が変わります。接続している間は、通信の設定は変えられません。</p>
+  <div class="field wide">
+    <span class="label" data-en="What to do">すること</span>
+    <div class="segmented ops" role="radiogroup" id="ops"></div>
+  </div>
+  <div class="field wide" id="fileRow">
+    <span class="label" data-en="File">ファイル</span>
+    <div class="file-row">
+      <button id="pick" type="button" data-en="Choose a file...">ファイルを選ぶ...</button>
+      <input id="fileInput" type="file" multiple hidden>
+      <span id="fileName" class="file-name"></span>
+      <label id="addressField" class="inline"><span data-en="Address (BIN)">置く番地（BIN）</span><input id="address" type="text" value="0100" size="6"></label>
+      <label id="readingField" class="inline"><span data-en="Reading">読み方</span><select id="reading"></select></label>
+    </div>
+    <p class="hint" data-en="Drop a file anywhere on the page, too. For INCLUDE, choose the files together with the source (g850.inc, e200.inc and g815.inc come with the page).">ページのどこへドロップしても選べます。INCLUDE するファイルは、ソースと一緒に選んでください（g850.inc、e200.inc、g815.inc は入っています）。</p>
+  </div>
+  <div class="field wide" id="rangeRow" hidden>
+    <span class="label" data-en="Range">範囲</span>
+    <div class="file-row">
+      <input id="rangeStart" type="text" value="0100" size="6"><span>〜</span><input id="rangeEnd" type="text" value="01FF" size="6">
+      <span class="hint" data-en="Hex: the range typed on the machine as W(start),(end)">16 進。本体で W（先頭）,（終わり）と打つ範囲</span>
+    </div>
+  </div>
+</section>
+
+<section class="callout" aria-live="polite">
+  <div class="callout-title" data-en="Next">次にすること</div>
+  <div id="next" class="next"></div>
+  <div class="progress"><progress id="progress" max="1000" value="0"></progress><span id="progressText"></span></div>
+</section>
+
+<div class="actions">
+  <button id="send" type="button" class="primary"></button>
+  <button id="receive" type="button" class="primary"></button>
+  <button id="save" type="button" class="primary alt" data-en="Save...">保存...</button>
+  <button id="clear" type="button" data-en="Clear">消す</button>
+</div>
+
+<main class="columns">
+  <section class="card">
+    <h2 data-en="Steps (machine and PC)">手順（本体と PC）</h2>
+    <div id="guide" class="steps"></div>
+  </section>
+  <section class="card">
+    <h2 id="contentTitle"></h2>
+    <pre id="content" class="content"></pre>
+  </section>
+</main>
+
+<details class="card log-card" open>
+  <summary data-en="Log">ログ</summary>
+  <textarea id="log" class="log" readonly></textarea>
+</details>
+
+<footer>
+  <span data-en="Files are read only in this browser. Nothing is sent anywhere but to the serial port.">ファイルはこのブラウザーの中でだけ読みます。シリアルポートのほかには、どこにも送りません。</span>
+  <a href="https://github.com/g850web/transfer" data-en="How to use, and the source">使い方とソース</a>
+</footer>
+</div>
+</body>
+</html>
