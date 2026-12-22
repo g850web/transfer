@@ -170,6 +170,7 @@ async function bytesOf(p: Picked): Promise<Uint8Array> {
 }
 
 function setPicked(list: Picked[]): void {
+  if (sending) return;   // what is being sent stays on show (a drop is not blocked as the button is)
   picked = list;
   loading = true; readingBox.selectedIndex = 0; loading = false;   // a new file starts from Auto
   void readFile();

@@ -2,6 +2,7 @@
 // extension's port of g850asm (src/asm); INCLUDE finds the files picked together with the source, then inc/.
 import { assemble, AsmHost, AsmResult } from "../asm/assembler";
 import { L } from "../l10n";
+import { latin1 } from "../serial";
 import { Block, formatHex, hex4, readHexFile } from "./intelHex";
 import e200 from "../../inc/e200.inc";
 import g815 from "../../inc/g815.inc";
@@ -133,12 +134,6 @@ export function machineFromFile(name: string, bytes: Uint8Array, address: number
   if (isAsmFile(name)) return MachineImage.fromAsm(name, new TextDecoder().decode(bytes), others);
   if (!isBin(name, bytes)) return MachineImage.fromHex(latin1(bytes), name);
   return MachineImage.fromBin(bytes, address, name);
-}
-
-function latin1(bytes: Uint8Array): string {
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192));
-  return s;
 }
 
 /** An address as g850asm takes it: 100, 100h, &H100, $100 or 0x100. Undefined when it is not one in 0000h-FFFFh. */
