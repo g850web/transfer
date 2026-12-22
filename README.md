@@ -70,3 +70,5 @@ uv run --no-project --with playwright python tests/e2e_test.py   # Chrome での
 ## ライセンス
 
 [MIT](LICENSE)
+
+画面の文字のフォント DotGothic16（`docs/fonts/`）は、SIL Open Font License 1.1 です（[docs/fonts/OFL.txt](docs/fonts/OFL.txt)）。

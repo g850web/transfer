@@ -70,3 +70,5 @@ uv run --no-project --with playwright python tests/e2e_test.py   # page test in 
 ## License
 
 [MIT](LICENSE)
+
+The font of the page, DotGothic16 (`docs/fonts/`), is under the SIL Open Font License 1.1 ([docs/fonts/OFL.txt](docs/fonts/OFL.txt)).
